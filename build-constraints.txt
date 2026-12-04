@@ -1,0 +1,14 @@
+# Exact versions of the build tools. GitHub Actions and the local build script both install with `-c build-constraints.txt`
+# (and set PIP_CONSTRAINT to this file for the isolated build environment), so both build with the same tools.
+build==1.6.1
+pyproject_hooks==1.3.3
+hatchling==1.33.0
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+trove-classifiers==2026.9.21.13
+twine==7.0.0
+readme_renderer==46.0
+docutils==0.23.1
+nh3==0.3.8
+Pygments==2.21.0

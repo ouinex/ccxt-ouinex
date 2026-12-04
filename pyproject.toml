@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]  # first release that writes License-Expression / License-File (PEP 639)
+build-backend = "hatchling.build"
+
+[project]
+name = "ccxt-ouinex"
+version = "0.9.4"
+description = "Official Ouinex connector for CCXT-based tools: market data, trading, advanced orders, sync and async, with a Freqtrade adapter"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["ccxt", "ouinex", "exchange", "trading", "freqtrade", "perpetual", "futures"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+authors = [{name = "Ouinex", email = "desk@ouinex.com"}]
+# ccxt: the floor is the oldest release the connector works with (the offline suite and a read-only live check pass on it); the ceiling <4.6
+# is there because the connector overrides CCXT internals (fetch2, sign, handle_errors), so a new minor line stays refused until it is tested.
+# No exact pin: an environment that already ships a ccxt inside the range keeps it.
+dependencies = ["ccxt>=4.5.66,<4.6", "websockets>=12"]
+
+[project.urls]
+Homepage = "https://ouinex.com"
+Source = "https://github.com/ouinex/ccxt-ouinex"
+Documentation = "https://github.com/ouinex/ccxt-ouinex/tree/main/ccxt_ouinex/docs"
+Security = "https://github.com/ouinex/ccxt-ouinex/blob/main/SECURITY.md"
+
+[project.optional-dependencies]
+test = ["pytest"]
+# The `freqtrade` extra pins the combination the adapter was tried with; without the ccxt pin pip would take the newest ccxt.
+freqtrade = ["freqtrade==2026.9", "ccxt==4.5.89"]
+
+[project.scripts]
+freqtrade-ouinex = "ccxt_ouinex.cli:main"
+ccxt-ouinex = "ccxt_ouinex.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ccxt_ouinex"]
+
+# the hook module and its .pth go to the ROOT of site-packages (the .pth makes Python import the hook at start: see
+# ccxt_ouinex_autoload.py). hatchling places force-included files at the wheel root, which setuptools cannot do simply
+[tool.hatch.build.targets.wheel.force-include]
+"ccxt_ouinex_autoload.py" = "ccxt_ouinex_autoload.py"
+"ccxt_ouinex_autoload.pth" = "ccxt_ouinex_autoload.pth"
+
+# allow-list: the sdist holds only what rebuilds the wheel (patterns are anchored at the project root; PKG-INFO is added by hatchling)
+[tool.hatch.build.targets.sdist]
+include = [
+    "/ccxt_ouinex",
+    "/ccxt_ouinex_autoload.py",
+    "/ccxt_ouinex_autoload.pth",
+    "/README.md",
+    "/SECURITY.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
